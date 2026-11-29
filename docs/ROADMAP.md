@@ -56,7 +56,7 @@
 - [ ] Dockerfile e docker-compose
 - [ ] Deploy na VPS com HTTPS
 - [ ] Backup automático
-- [ ] Cadastro de novas organizações (atender outros negócios): virou a Fase F, veja docs/MULTIEMPRESA.md
+- [x] Cadastro de novas organizações (atender outros negócios): feito na Fase F, veja docs/MULTIEMPRESA.md
 
 ## Plano "melhor que o Waseller"
 - [x] Fase A: Login e atendentes
@@ -107,7 +107,7 @@
   - [ ] Gráficos nos relatórios
   - [ ] Webhook para os negócios criados em lote pela reciclagem
   - [ ] Google Agenda com escrita (OAuth), se o link de assinatura não bastar
-- [ ] Fase F: Várias empresas no mesmo CRM (plano em docs/MULTIEMPRESA.md)
+- [x] Fase F: Várias empresas no mesmo CRM (detalhes em docs/MULTIEMPRESA.md)
   - [x] F1. Base: situação da empresa (teste, ativa, suspensa), um WhatsApp por empresa, empresa nova já com funil, teste de isolamento (scripts/testar-multiempresa.mts)
   - [x] F2. Cadastro público com confirmação por e-mail, "esqueci minha senha", proteção contra abuso, período de teste, campanhas só depois da aprovação e primeiros passos (scripts/testar-cadastro.mts)
   - [x] Revisão de segurança antes da VPS (detalhes em docs/MULTIEMPRESA.md, "Segurança")
@@ -127,4 +127,4 @@
     - [ ] Verificação em duas etapas (TOTP) para administradores
     - [ ] Content-Security-Policy completa (hoje só frame-ancestors e base-uri)
   - [x] F3. Módulos por empresa: turmas e certificados opcionais (tela Empresa), "Produtos e serviços", funil e respostas sugeridos por ramo (scripts/testar-modulos.mts)
-  - [ ] F4. Painel do dono do sistema: empresas, uso, suspender, ativar, liberar campanhas
+  - [x] F4. Painel do dono do sistema (/dono): empresas, uso, ativar, suspender, prorrogar teste, liberar campanhas, exportar e apagar, com registro (scripts/testar-dono.mts)

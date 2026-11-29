@@ -846,3 +846,20 @@ model EntregaWebhook {
   @@index([webhookId, criadoEm])
   @@index([webhookId, status, proximaEm])
 }
+
+/**
+ * Fase F4: o que o dono do sistema fez no painel (/dono). Sem ligação com a
+ * empresa de propósito: o registro continua depois que a empresa é apagada.
+ */
+model RegistroDono {
+  id              String   @id @default(cuid())
+  donoEmail       String
+  organizacaoId   String?
+  organizacaoNome String?
+  acao            String // ex.: "suspendeu", "ativou", "prorrogou teste", "apagou"
+  detalhe         String?
+  criadoEm        DateTime @default(now())
+
+  @@index([criadoEm])
+  @@index([organizacaoId])
+}

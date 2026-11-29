@@ -1,6 +1,6 @@
 # Fase F: várias empresas no mesmo CRM (plano)
 
-> **Status: F1, F2 e F3 prontas** (base multiempresa, cadastro público e módulos por empresa). F4 ainda é plano. Tudo vem antes da instalação na VPS: é mais fácil mudar agora do que depois, com dados reais lá dentro.
+> **Status: Fase F pronta** (F1 base multiempresa, F2 cadastro público, F3 módulos por empresa, F4 painel do dono). Tudo vem antes da instalação na VPS: é mais fácil mudar agora do que depois, com dados reais lá dentro.
 
 ## O que foi decidido
 
@@ -54,7 +54,7 @@ Cada etapa termina testada, com commit, antes de começar a próxima.
 | Criar empresa pelo terminal | `scripts/criar-empresa.mts` (mostra um link para o administrador escolher a senha) |
 | Dar acesso pelo terminal | `scripts/definir-acesso.mts` (link para uma conta que existe, ou cria um administrador numa empresa) |
 
-Para mudar a situação de uma empresa, enquanto o painel do dono (F4) não existe, use o Prisma Studio (`npx prisma studio`), tabela `Organizacao`, coluna `situacao`.
+Para mudar a situação de uma empresa, use o **Painel do dono** (F4).
 
 **Teste de isolamento** (com o banco local ligado e o build atual):
 
@@ -113,7 +113,7 @@ Regras:
   - no máximo 5 cadastros por hora do mesmo IP (sem `PROXY_IP_HEADER`, 60 por hora no site todo) e 10 por dia para o mesmo e-mail;
   - no máximo 10 pedidos de senha nova por hora do mesmo IP, e, para o mesmo e-mail, 1 a cada 5 minutos e 5 por hora. Pedir outro link não invalida o anterior; trocar a senha invalida todos;
   - convites: 40 por dia por empresa e 6 por dia para o mesmo endereço. O e-mail não leva endereços de sites digitados no nome da empresa.
-- **Campanhas:** empresa cadastrada pela página nasce com `campanhasLiberadas = false`. Ela monta e revisa campanhas, mas não inicia nem manda teste, e o relógio ignora. Para liberar, enquanto o painel do dono (F4) não existe: Prisma Studio, tabela `Organizacao`, coluna `campanhasLiberadas`.
+- **Campanhas:** empresa cadastrada pela página nasce com `campanhasLiberadas = false`. Ela monta e revisa campanhas, mas não inicia nem manda teste, e o relógio ignora. Para liberar: **Painel do dono** (F4), botão "Liberar campanhas".
 - **Período de teste:** uma faixa no topo mostra quantos dias faltam. Quando acaba, a empresa fica bloqueada (regra da F1) até você mudar a `situacao` para `ATIVA`.
 - **Nome da empresa:** o menu mostra o nome da empresa de quem está logado (antes era fixo "Brigada MG"). A resposta rápida padrão usa `{empresa}`.
 
@@ -238,12 +238,60 @@ O script faz 30 verificações, em banco descartável, sempre com controle posit
 - as gravações barradas;
 - quem pode ligar e desligar o módulo, e que desligar não apaga nada.
 
-### F4. Painel do dono do sistema
+### F4. Painel do dono do sistema ✅
 
 - Uma área só sua (`/dono`), separada do papel ADMIN de cada empresa. Quem é dono fica definido no servidor, não por uma tela.
 - **Lista de empresas:** situação, data de cadastro, fim do teste, atendentes, WhatsApp conectado, mensagens no mês e espaço em disco.
 - **Ações:** ativar, suspender, prorrogar teste e liberar campanhas.
 - **Saída de uma empresa:** exportar os dados dela e apagar a empresa (com confirmação).
+
+#### Como ficou (F4)
+
+**Quem é dono:** `DONO_EMAILS` no `.env`, com os e-mails de login separados por vírgula. Não existe tela para isso: quem tem acesso ao servidor decide.
+
+- O dono entra normalmente, com a própria conta (de uma das empresas).
+- Aparece **Painel do dono** no rodapé do menu.
+- Para os outros, o endereço `/dono` não existe (404), e nenhuma ação do painel funciona, nem chamada direto.
+- `DONO_EMAIL` (sem o S) continua sendo só o endereço que recebe o aviso de empresa nova. Pode ser o mesmo e-mail.
+
+**Tela `/dono`:**
+
+- **Lista:** números no topo; busca por nome, identificador ou e-mail; filtros (em teste, ativas, suspensas ou teste vencido, campanhas a liberar).
+- **Por empresa:**
+  - situação, ramo, desde quando, último acesso;
+  - usuários ativos, clientes, conversas, mensagens no mês, WhatsApp conectado e espaço dos arquivos.
+- **Ações:**
+  - **Ativar.**
+  - **Suspender:** não vale para a própria empresa, porque tiraria o dono do sistema.
+  - **Dar dias de teste:** conta a partir do fim atual ou de hoje, o que for mais tarde.
+  - **Liberar ou bloquear campanhas.**
+  - **Exportar dados** e **apagar empresa** (abaixo).
+- **Registro:** toda ação fica na tabela `RegistroDono` e aparece no fim da tela, com quem fez. O registro continua depois que a empresa é apagada.
+
+**Exportar dados** (`/api/dono/exportar/<id>`): um arquivo JSON com tudo da empresa (usuários, clientes, conversas, mensagens, funil, turmas, campanhas...).
+
+- Ficam de fora: senhas, códigos de acesso, segredos de webhook e chaves.
+- Fotos, áudios e documentos **não** vão no JSON. Ficam na pasta de arquivos da empresa (`ARQUIVOS_DIR/<id>`).
+
+**Apagar empresa:** é preciso digitar o identificador (slug) dela. Não vale para a própria empresa, e **não tem volta**. Apaga:
+
+- o banco: negócios e turmas primeiro, depois a empresa e tudo ligado a ela;
+- a pasta de arquivos;
+- a instância do WhatsApp na Evolution API. Se a Evolution não responder, a falha fica anotada no registro.
+
+**Teste** (com o banco local ligado e o build atual):
+
+```bash
+npx tsx --conditions=react-server scripts/testar-dono.mts
+```
+
+O script faz 27 verificações, em banco descartável, com uma Evolution API de mentira:
+
+- quem vê o painel;
+- as ações barradas para administradores e gestores;
+- cada ação do dono e o registro dela;
+- a exportação (sem dados da vizinha e sem segredos);
+- ao apagar: só a empresa escolhida perde banco, arquivos e instância.
 
 ## Decisões que ficam para cada etapa
 

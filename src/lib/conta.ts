@@ -242,7 +242,7 @@ export async function avisarDonoDoCadastro(org: { nome: string; ramo: string | n
       `Telefone: ${telefone ?? "não informado"}`,
       `Teste até: ${fim}`,
       "",
-      `Até você liberar, as campanhas dela ficam bloqueadas e ela começa no máximo ${LIMITES.enviosPorDia()} mensagens por dia (por enquanto, no Prisma Studio: Organizacao.campanhasLiberadas).`,
+      `Até você liberar, as campanhas dela ficam bloqueadas e ela começa no máximo ${LIMITES.enviosPorDia()} mensagens por dia (libere no Painel do dono do CRM).`,
     ].join("\n"),
   });
 }

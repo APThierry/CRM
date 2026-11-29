@@ -181,6 +181,11 @@ export async function gerarQrCode(instancia: string) {
   return r.base64 ?? null;
 }
 
+/** Apaga a instância na Evolution API (painel do dono, ao apagar a empresa). Libera a vaga. */
+export async function apagarInstancia(instancia: string) {
+  await chamar("DELETE", `/instance/delete/${caminhoInstancia(instancia)}`);
+}
+
 export async function desconectar(instancia: string) {
   await chamar("DELETE", `/instance/logout/${caminhoInstancia(instancia)}`);
 }

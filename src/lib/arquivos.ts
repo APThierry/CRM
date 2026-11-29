@@ -9,7 +9,7 @@ import "server-only";
 // Cada empresa tem uma cota de espaço (LIMITES.arquivosMb). O total usado fica em
 // Organizacao.arquivosKb e sobe numa instrução só: envios ao mesmo tempo não passam da cota.
 import { randomBytes } from "node:crypto";
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { LIMITES } from "@/lib/ambiente";
 import { db } from "@/lib/db";
@@ -110,4 +110,15 @@ export async function lerArquivo(organizacaoId: string, relativo: string) {
   const completo = resolve(PASTA, limpo);
   if (!completo.startsWith(PASTA + sep)) return null;
   return readFile(completo).catch(() => null);
+}
+
+/**
+ * Apaga a pasta de arquivos de uma empresa (painel do dono, ao apagar a empresa).
+ * Só aceita um id simples e confere que a pasta fica dentro da pasta de arquivos.
+ */
+export async function apagarArquivosDaEmpresa(organizacaoId: string) {
+  if (!/^[a-z0-9]{10,40}$/.test(organizacaoId)) throw new Error("id de empresa inválido");
+  const pasta = resolve(PASTA, organizacaoId);
+  if (!pasta.startsWith(PASTA + sep)) throw new Error("pasta fora do lugar");
+  await rm(pasta, { recursive: true, force: true });
 }

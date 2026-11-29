@@ -5,6 +5,7 @@ import { sair } from "@/app/(publico)/login/actions";
 import { getUsuarioAtual, nomesPapel, podeGerenciarUsuarios } from "@/lib/auth";
 import { conversasVisiveis } from "@/lib/atendimento";
 import { db } from "@/lib/db";
+import { ehDono } from "@/lib/dono";
 
 export async function UsuarioNoMenu() {
   await connection();
@@ -34,6 +35,9 @@ export async function UsuarioNoMenu() {
             <Link href="/usuarios" className="text-marca-100/80 hover:text-white">Usuários</Link>
             <Link href="/empresa" className="text-marca-100/80 hover:text-white">Empresa</Link>
           </>
+        )}
+        {ehDono(usuario.email) && (
+          <Link href="/dono" className="font-medium text-white hover:underline">Painel do dono</Link>
         )}
         <form action={sair}>
           <button className="text-marca-100/80 hover:text-white">Sair</button>
