@@ -126,5 +126,5 @@
     - [ ] Esconder do menu o que o papel não abre (WhatsApp, Campanhas, Integrações)
     - [ ] Verificação em duas etapas (TOTP) para administradores
     - [ ] Content-Security-Policy completa (hoje só frame-ancestors e base-uri)
-  - [ ] F3. Módulos por empresa: turmas e certificados opcionais, "Produtos e serviços", funil sugerido por ramo
+  - [x] F3. Módulos por empresa: turmas e certificados opcionais (tela Empresa), "Produtos e serviços", funil e respostas sugeridos por ramo (scripts/testar-modulos.mts)
   - [ ] F4. Painel do dono do sistema: empresas, uso, suspender, ativar, liberar campanhas

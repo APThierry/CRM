@@ -120,7 +120,7 @@ const DIA = 86_400_000;
  * 1 ano para frente.
  */
 export async function eventosDoUsuario(
-  usuario: { id: string; papel: string; organizacaoId: string },
+  usuario: { id: string; papel: string; organizacaoId: string; organizacao?: { moduloTurmas: boolean } },
   base: string,
   agora = new Date(),
 ): Promise<EventoAgenda[]> {
@@ -129,6 +129,8 @@ export async function eventosDoUsuario(
   const org = usuario.organizacaoId;
   const [turmas, tarefas, agendadas] = await Promise.all([
     db.turma.findMany({
+      // Sem o módulo Turmas e certificados (Fase F3), a agenda não traz turmas.
+      ...(usuario.organizacao?.moduloTurmas === false ? { take: 0 } : {}),
       where: {
         organizacaoId: org,
         status: { not: "CANCELADA" },

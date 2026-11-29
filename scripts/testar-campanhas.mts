@@ -19,8 +19,13 @@ const { montarPublico } = await import("../src/lib/campanhas/publico");
 const { registrarStatus, aoResponderCampanha } = await import("../src/lib/campanhas/status");
 const { listarReciclagens, prepararReciclagem } = await import("../src/lib/campanhas/reciclagem");
 
-// Quarta-feira, 10:00 em Brasília: dentro do horário padrão.
-const quarta = new Date("2026-11-18T13:00:00Z");
+// A próxima quarta-feira, 10:00 em Brasília (dentro do horário padrão), e o sábado
+// seguinte às 20:00 (fora dele). Datas calculadas a partir de hoje: a resposta do
+// cliente só conta até 7 dias depois do envio, e uma data fixa venceria com o tempo.
+const quarta = new Date();
+quarta.setUTCHours(13, 0, 0, 0);
+quarta.setUTCDate(quarta.getUTCDate() + ((3 - quarta.getUTCDay() + 7) % 7 || 7));
+const sabadoNoite = new Date(quarta.getTime() + 3 * 86_400_000 + 10 * 3600_000); // sábado 23:00 UTC = 20:00 em Brasília
 
 try {
   // --- 1. Regras puras --------------------------------------------------------
@@ -72,7 +77,6 @@ try {
   c = await ler();
   ok("respeita a espera (não manda a segunda logo)", c.destinatarios.filter((d) => d.status === "ENVIADA").length === 1);
 
-  const sabadoNoite = new Date("2026-11-21T23:00:00Z"); // sábado 20:00
   await db.campanha.update({ where: { id: campanha.id }, data: { proximoEnvioEm: null } });
   await processarCampanhas(sabadoNoite, so);
   c = await ler();

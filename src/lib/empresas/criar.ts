@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { gerarHashSenha, SEM_SENHA, validarSenhaNova } from "@/lib/senha";
 import { ESPERA_TRAVA, travar } from "@/lib/trava";
 import { emailValido, normalizarEmail, umaLinha } from "@/lib/validar";
+import { perfilDoRamo } from "./perfis";
 import { gerarSlug, prepararEmpresa, slugLivre } from "./preparar";
 
 export type NovaEmpresa = {
@@ -64,6 +65,8 @@ export async function criarEmpresa(dados: NovaEmpresa, agora = new Date(), antes
         telefone: dados.telefone || null,
         email,
         ramo: dados.ramo || null,
+        // Sem ramo (script): o módulo fica ligado, como sempre foi; o administrador desliga em Empresa.
+        moduloTurmas: dados.ramo ? perfilDoRamo(dados.ramo).turmas : true,
         situacao: dados.diasTeste ? "EM_TESTE" : "ATIVA",
         campanhasLiberadas: !dados.cadastroPublico,
         termosAceitosEm: dados.cadastroPublico ? (dados.cadastroPublico.aceitosEm ?? agora) : null,
@@ -71,7 +74,7 @@ export async function criarEmpresa(dados: NovaEmpresa, agora = new Date(), antes
         testeAte: dados.diasTeste ? new Date(agora.getTime() + dados.diasTeste * 86_400_000) : null,
       },
     });
-    await prepararEmpresa(tx, org);
+    await prepararEmpresa(tx, org, perfilDoRamo(dados.ramo));
     const admin = await tx.usuario.create({
       // Só entra quem definiu a própria senha (pelo link do e-mail ou do script).
       data: { organizacaoId: org.id, nome: nomeAdmin, email, senhaHash, papel: "ADMIN", emailConfirmadoEm: comSenha ? agora : null },

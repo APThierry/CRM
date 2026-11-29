@@ -42,7 +42,9 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/relatorios
   await connection();
   const eu = await exigirPapel("ADMIN", "GESTOR");
   const sp = await searchParams;
-  const aba: Aba = ABAS.some((a) => a.id === sp.aba) ? (sp.aba as Aba) : "atendentes";
+  // Sem o módulo Turmas e certificados (Fase F3), a aba dele some.
+  const abas = ABAS.filter((a) => a.id !== "turmas" || eu.organizacao.moduloTurmas);
+  const aba: Aba = abas.some((a) => a.id === sp.aba) ? (sp.aba as Aba) : "atendentes";
   const periodo = lerPeriodo(sp.de, sp.ate);
   const link = (mudar: Record<string, string>) => `/relatorios?${new URLSearchParams({ aba, de: periodo.deTexto, ate: periodo.ateTexto, ...mudar })}`;
 
@@ -81,13 +83,15 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/relatorios
             <a className="block rounded px-2 py-1 hover:bg-slate-100" href={`/api/exportar/atendentes.csv?de=${periodo.deTexto}&ate=${periodo.ateTexto}`}>Desempenho por atendente (período)</a>
             <a className="block rounded px-2 py-1 hover:bg-slate-100" href="/api/exportar/negocios.csv">Todos os negócios</a>
             <a className="block rounded px-2 py-1 hover:bg-slate-100" href="/api/exportar/clientes.csv">Todos os clientes</a>
-            <a className="block rounded px-2 py-1 hover:bg-slate-100" href="/api/exportar/certificados.csv">Todos os certificados</a>
+            {eu.organizacao.moduloTurmas && (
+              <a className="block rounded px-2 py-1 hover:bg-slate-100" href="/api/exportar/certificados.csv">Todos os certificados</a>
+            )}
           </div>
         </details>
       </section>
 
       <nav className="flex gap-1 border-b border-slate-200" aria-label="Relatórios">
-        {ABAS.map((a) => (
+        {abas.map((a) => (
           <Link
             key={a.id}
             href={link({ aba: a.id })}

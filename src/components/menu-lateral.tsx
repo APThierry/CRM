@@ -17,19 +17,21 @@ const itens = [
   { href: "/atendimento", rotulo: "Atendimento", icone: "✉" },
   { href: "/clientes", rotulo: "Clientes", icone: "◉" },
   { href: "/funil", rotulo: "Funil de vendas", icone: "▤" },
-  { href: "/turmas", rotulo: "Turmas", icone: "◷" },
-  { href: "/certificados", rotulo: "Certificados", icone: "✎" },
-  { href: "/cursos", rotulo: "Cursos", icone: "✚" },
+  { href: "/turmas", rotulo: "Turmas", icone: "◷", modulo: "turmas" },
+  { href: "/certificados", rotulo: "Certificados", icone: "✎", modulo: "turmas" },
+  // Sem o módulo de turmas, "Cursos" vira "Produtos e serviços" (Fase F3).
+  { href: "/cursos", rotulo: "Cursos", rotuloSemTurmas: "Produtos e serviços", icone: "✚" },
   { href: "/campanhas", rotulo: "Campanhas", icone: "📣" },
   { href: "/relatorios", rotulo: "Relatórios", icone: "▥" },
   { href: "/automacao", rotulo: "Automação", icone: "⚙" },
   { href: "/whatsapp", rotulo: "WhatsApp", icone: "✆" },
   { href: "/integracoes", rotulo: "Integrações", icone: "⇄" },
-] as const;
+] as { href: string; rotulo: string; icone: string; modulo?: "turmas"; rotuloSemTurmas?: string }[];
 
 // `usuario` e `contador` chegam prontos do servidor (Server Components dentro de Suspense).
 // `contador` é o número de conversas com mensagens não lidas, ao lado de "Atendimento".
-export function MenuLateral({ empresa, app, usuario, contador }: { empresa?: React.ReactNode; app: string; usuario?: React.ReactNode; contador?: React.ReactNode }) {
+// `turmas`: módulo Turmas e certificados ligado na empresa (Fase F3). Mostra ou esconde os itens dele.
+export function MenuLateral({ empresa, app, usuario, contador, turmas = true }: { empresa?: React.ReactNode; app: string; usuario?: React.ReactNode; contador?: React.ReactNode; turmas?: boolean }) {
   const [aberto, setAberto] = useState(false);
   return (
     <aside className="sticky top-0 z-30 flex shrink-0 flex-col bg-marca-900 text-marca-50 print:hidden! md:h-screen md:w-56">
@@ -58,8 +60,8 @@ export function MenuLateral({ empresa, app, usuario, contador }: { empresa?: Rea
         }}
       >
         <nav className="flex flex-col gap-1 px-3">
-          <Suspense fallback={<Itens caminho={null} contador={contador} />}>
-            <ItensComDestaque contador={contador} />
+          <Suspense fallback={<Itens caminho={null} contador={contador} turmas={turmas} />}>
+            <ItensComDestaque contador={contador} turmas={turmas} />
           </Suspense>
         </nav>
         {usuario && <div className="mt-4 border-t border-white/10 px-5 py-4 md:mt-auto">{usuario}</div>}
@@ -68,13 +70,13 @@ export function MenuLateral({ empresa, app, usuario, contador }: { empresa?: Rea
   );
 }
 
-function ItensComDestaque({ contador }: { contador?: React.ReactNode }) {
-  return <Itens caminho={usePathname()} contador={contador} />;
+function ItensComDestaque({ contador, turmas }: { contador?: React.ReactNode; turmas: boolean }) {
+  return <Itens caminho={usePathname()} contador={contador} turmas={turmas} />;
 }
 
-function Itens({ caminho, contador }: { caminho: string | null; contador?: React.ReactNode }) {
+function Itens({ caminho, contador, turmas }: { caminho: string | null; contador?: React.ReactNode; turmas: boolean }) {
   const ativo = (href: string) => caminho !== null && (href === "/" ? caminho === "/" : caminho.startsWith(href));
-  return itens.map((item) => (
+  return itens.filter((item) => turmas || item.modulo !== "turmas").map((item) => (
     <Link
       key={item.href}
       href={item.href}
@@ -83,7 +85,7 @@ function Itens({ caminho, contador }: { caminho: string | null; contador?: React
       }`}
     >
       <span aria-hidden className="w-4 text-center">{item.icone}</span>
-      {item.rotulo}
+      {!turmas && item.rotuloSemTurmas ? item.rotuloSemTurmas : item.rotulo}
       {item.href === "/atendimento" && contador}
     </Link>
   ));

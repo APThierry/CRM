@@ -10,12 +10,13 @@ function Aviso({ estado }: { estado: Resultado }) {
   return null;
 }
 
-function CaixasEventos({ marcados }: { marcados: string[] }) {
+/** `turmas`: com o módulo Turmas e certificados desligado, "Certificado emitido" some (nunca acontece). */
+function CaixasEventos({ marcados, turmas }: { marcados: string[]; turmas: boolean }) {
   return (
     <fieldset>
       <legend className="rotulo">Eventos</legend>
       <div className="grid gap-1 sm:grid-cols-2">
-        {Object.entries(EVENTOS).map(([chave, rotulo]) => (
+        {Object.entries(EVENTOS).filter(([chave]) => turmas || chave !== "certificado.emitido").map(([chave, rotulo]) => (
           <label key={chave} className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="eventos" value={chave} defaultChecked={marcados.includes(chave)} className="mt-1" />
             <span>
@@ -28,7 +29,7 @@ function CaixasEventos({ marcados }: { marcados: string[] }) {
   );
 }
 
-export function FormNovoWebhook() {
+export function FormNovoWebhook({ turmas }: { turmas: boolean }) {
   const [estado, acao, enviando] = useActionState(criarWebhook, null);
   return (
     <form action={acao} className="space-y-3">
@@ -42,14 +43,14 @@ export function FormNovoWebhook() {
           <input id="url" name="url" type="url" required maxLength={500} placeholder="https://..." className="campo" />
         </div>
       </div>
-      <CaixasEventos marcados={["negocio.ganho"]} />
+      <CaixasEventos marcados={["negocio.ganho"]} turmas={turmas} />
       <Aviso estado={estado} />
       <button className="botao" disabled={enviando}>{enviando ? "Criando…" : "Criar webhook"}</button>
     </form>
   );
 }
 
-export function FormEditarWebhook({ id, url, eventos }: { id: string; url: string; eventos: string[] }) {
+export function FormEditarWebhook({ id, url, eventos, turmas }: { id: string; url: string; eventos: string[]; turmas: boolean }) {
   const [estado, acao, enviando] = useActionState(salvarEventos.bind(null, id), null);
   return (
     <form action={acao} className="space-y-3">
@@ -57,7 +58,7 @@ export function FormEditarWebhook({ id, url, eventos }: { id: string; url: strin
         <label className="rotulo" htmlFor={`url-${id}`}>Endereço (URL)</label>
         <input id={`url-${id}`} name="url" type="url" required maxLength={500} defaultValue={url} className="campo" />
       </div>
-      <CaixasEventos marcados={eventos} />
+      <CaixasEventos marcados={eventos} turmas={turmas} />
       <Aviso estado={estado} />
       <button className="botao-secundario" disabled={enviando}>{enviando ? "Salvando…" : "Salvar"}</button>
     </form>

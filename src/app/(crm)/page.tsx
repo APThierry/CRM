@@ -1,4 +1,5 @@
-// Painel: números principais, tarefas do dia e certificados vencendo.
+// Painel: números principais, tarefas do dia e (com o módulo Turmas e certificados)
+// reciclagens a oferecer e próximas turmas.
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,7 +11,7 @@ import { getOrganizacaoAtual } from "@/lib/org";
 export default function PaginaPainel() {
   return (
     <>
-      <Cabecalho titulo="Painel" subtitulo="Visão geral das vendas, turmas e reciclagens" />
+      <Cabecalho titulo="Painel" subtitulo="Visão geral das vendas e do dia" />
       <Suspense fallback={<Carregando />}>
         <ConteudoPainel />
       </Suspense>
@@ -22,6 +23,7 @@ async function ConteudoPainel() {
   await connection(); // dados sempre atualizados, buscados a cada acesso
   const org = await getOrganizacaoAtual();
   const organizacaoId = org.id;
+  const turmas = org.moduloTurmas;
 
   const hoje = new Date();
   const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -38,10 +40,11 @@ async function ConteudoPainel() {
     }),
     db.cliente.count({ where: { organizacaoId } }),
     db.turma.findMany({
+      // Módulo desligado: nada de turmas nem de reciclagem (take: 0 não consulta à toa).
+      take: turmas ? 5 : 0,
       where: { organizacaoId, dataInicio: { gte: hoje }, status: { not: "CANCELADA" } },
       include: { servico: true, _count: { select: { matriculas: true } } },
       orderBy: { dataInicio: "asc" },
-      take: 5,
     }),
     db.atividade.findMany({
       where: { organizacaoId, concluida: false, agendadaPara: { lte: fimDeHoje } },
@@ -51,6 +54,7 @@ async function ConteudoPainel() {
     }),
     // Reciclagem: certificados que vencem nos próximos 60 dias, agrupados por cliente.
     db.matricula.findMany({
+      ...(turmas ? {} : { take: 0 }),
       where: { turma: { organizacaoId }, validadeAte: { gte: hoje, lte: daqui60dias } },
       include: { participante: { include: { cliente: true } }, turma: { include: { servico: true } } },
       orderBy: { validadeAte: "asc" },
@@ -77,7 +81,9 @@ async function ConteudoPainel() {
     { rotulo: "Valor no funil", valor: moeda(abertos._sum.valor), detalhe: `${abertos._count} negócios abertos` },
     { rotulo: "Vendido no mês", valor: moeda(ganhosMes._sum.valor), detalhe: `${ganhosMes._count} negócios fechados` },
     { rotulo: "Clientes", valor: String(totalClientes), detalhe: "cadastrados" },
-    { rotulo: "Certificados vencendo", valor: String(vencendo.length), detalhe: "nos próximos 60 dias" },
+    turmas
+      ? { rotulo: "Certificados vencendo", valor: String(vencendo.length), detalhe: "nos próximos 60 dias" }
+      : { rotulo: "Tarefas para hoje", valor: String(tarefas.length), detalhe: "pendentes ou atrasadas" },
   ];
 
   return (
@@ -93,6 +99,7 @@ async function ConteudoPainel() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
+        {turmas && (
         <section className="cartao p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">🔁 Reciclagens a oferecer</h2>
@@ -118,6 +125,7 @@ async function ConteudoPainel() {
             </ul>
           )}
         </section>
+        )}
 
         <section className="cartao p-4">
           <h2 className="mb-3 font-semibold">✔ Tarefas de hoje e atrasadas</h2>
@@ -143,6 +151,7 @@ async function ConteudoPainel() {
           )}
         </section>
 
+        {turmas && (
         <section className="cartao p-4 lg:col-span-2">
           <h2 className="mb-3 font-semibold">📅 Próximas turmas</h2>
           {proximasTurmas.length === 0 ? (
@@ -164,6 +173,7 @@ async function ConteudoPainel() {
             </ul>
           )}
         </section>
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Cabecalho, Carregando } from "@/components/ui";
-import { exigirCuidadoDeTurmas } from "@/lib/auth";
+import { exigirCuidadoDeTurmas, semModuloTurmas } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { FormularioTurma } from "../../formulario-turma";
 
@@ -22,6 +22,7 @@ export default function PaginaEditarTurma({ params }: PageProps<"/turmas/[id]/ed
 
 async function Conteudo({ params }: { params: PageProps<"/turmas/[id]/editar">["params"] }) {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const { id } = await params;
   const { organizacao: org } = await exigirCuidadoDeTurmas();
   const turma = await db.turma.findFirst({ where: { id, organizacaoId: org.id } });

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Cabecalho, Carregando, Etiqueta, Vazio } from "@/components/ui";
-import { getUsuarioAtual, podeCuidarDeTurmas } from "@/lib/auth";
+import { getUsuarioAtual, podeCuidarDeTurmas, semModuloTurmas } from "@/lib/auth";
 import { calcularValidade, situacaoCertificado } from "@/lib/certificados";
 import { db } from "@/lib/db";
 import { cpf, data } from "@/lib/formatar";
@@ -46,6 +46,7 @@ function BotaoAcao({ acao, children, ativo, cor = "slate" }: { acao: () => Promi
 
 async function Turma({ params }: { params: PageProps<"/turmas/[id]">["params"] }) {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const { id } = await params;
   const { organizacao: org, papel } = await getUsuarioAtual();
   const podeAlterar = podeCuidarDeTurmas(papel); // vendedor só vê

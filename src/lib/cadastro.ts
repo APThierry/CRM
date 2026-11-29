@@ -1,7 +1,7 @@
 // Regras do cadastro público (Fase F2). Sem "server-only": a lista de ramos
 // também é usada pelo formulário no navegador.
 
-/** Ramos oferecidos no cadastro. Na F3 cada um vai sugerir funil e módulos. */
+/** Ramos oferecidos no cadastro. Cada um tem o seu perfil (funil, textos, módulos): src/lib/empresas/perfis.ts. */
 export const RAMOS = [
   "Treinamento e segurança do trabalho",
   "Saúde (clínica, consultório)",

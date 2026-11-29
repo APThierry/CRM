@@ -1,5 +1,6 @@
 // Todos os certificados emitidos, com filtro por situação e busca.
 // "Vencendo" (próximos 60 dias) é a lista de reciclagens para oferecer.
+import { semModuloTurmas } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -33,6 +34,7 @@ export default function PaginaCertificados({ searchParams }: PageProps<"/certifi
 
 async function Lista({ searchParams }: { searchParams: PageProps<"/certificados">["searchParams"] }) {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const { situacao: filtroBruto, q } = await searchParams;
   const filtro = filtros.find((f) => f.valor === filtroBruto)?.valor ?? "todos";
   const busca = typeof q === "string" ? q.trim() : "";

@@ -74,7 +74,7 @@ async function Conteudo() {
         <details className="rounded-md border border-slate-200 p-3">
           <summary className="cursor-pointer text-sm font-medium">+ Novo webhook</summary>
           <div className="mt-3">
-            <FormNovoWebhook />
+            <FormNovoWebhook turmas={eu.organizacao.moduloTurmas} />
           </div>
         </details>
       </section>
@@ -118,7 +118,7 @@ async function Conteudo() {
             <details className="text-sm">
               <summary className="cursor-pointer text-slate-600">Editar endereço e eventos</summary>
               <div className="mt-3">
-                <FormEditarWebhook id={w.id} url={w.url} eventos={w.eventos} />
+                <FormEditarWebhook id={w.id} url={w.url} eventos={w.eventos} turmas={eu.organizacao.moduloTurmas} />
               </div>
             </details>
 

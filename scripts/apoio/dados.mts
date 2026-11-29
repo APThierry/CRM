@@ -32,8 +32,8 @@ export function usuario(organizacaoId: string, papel: "ADMIN" | "GESTOR" | "VEND
   });
 }
 
-export function usuarioAtual(u: { id: string; nome: string; email: string; papel: "ADMIN" | "GESTOR" | "VENDEDOR" | "INSTRUTOR" }, org: { id: string; nome: string; slug: string }) {
-  return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, assinaturaWhatsapp: false, organizacao: { id: org.id, nome: org.nome, slug: org.slug } };
+export function usuarioAtual(u: { id: string; nome: string; email: string; papel: "ADMIN" | "GESTOR" | "VENDEDOR" | "INSTRUTOR" }, org: { id: string; nome: string; slug: string; moduloTurmas?: boolean }) {
+  return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, assinaturaWhatsapp: false, organizacao: { id: org.id, nome: org.nome, slug: org.slug, moduloTurmas: org.moduloTurmas ?? true } };
 }
 
 export async function conversa(organizacaoId: string, nome = `Contato ${sufixo()}`) {

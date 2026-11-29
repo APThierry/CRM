@@ -30,7 +30,10 @@ export async function UsuarioNoMenu() {
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
         <Link href="/perfil" className="text-marca-100/80 hover:text-white">Meu perfil</Link>
         {podeGerenciarUsuarios(usuario.papel) && (
-          <Link href="/usuarios" className="text-marca-100/80 hover:text-white">Usuários</Link>
+          <>
+            <Link href="/usuarios" className="text-marca-100/80 hover:text-white">Usuários</Link>
+            <Link href="/empresa" className="text-marca-100/80 hover:text-white">Empresa</Link>
+          </>
         )}
         <form action={sair}>
           <button className="text-marca-100/80 hover:text-white">Sair</button>

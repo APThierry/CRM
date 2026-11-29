@@ -5,6 +5,7 @@
 // valores de referência e precisam ser conferidos com a Brigada.
 // Os clientes, contatos e negócios são FICTÍCIOS.
 import "dotenv/config";
+import { PERFIL_TREINAMENTO } from "../src/lib/empresas/perfis";
 import { prepararEmpresa } from "../src/lib/empresas/preparar";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Cliente, type Contato, type EtapaFunil, type Servico } from "../src/generated/prisma/client";
@@ -80,7 +81,7 @@ async function main() {
   // Funil, etiquetas, respostas rápidas, automação e instância do WhatsApp:
   // o mesmo que toda empresa nova recebe (src/lib/empresas/preparar.ts).
   // A Brigada usa a instância "crm" (a que já estava conectada antes da Fase F).
-  await prepararEmpresa(db, org, etapasDados);
+  await prepararEmpresa(db, org, { ...PERFIL_TREINAMENTO, etapas: etapasDados });
   await db.configuracaoWhatsapp.update({ where: { organizacaoId }, data: { instancia: process.env.EVOLUTION_INSTANCIA ?? "crm" } });
   const etapas: EtapaFunil[] = await db.etapaFunil.findMany({ where: { organizacaoId }, orderBy: { ordem: "asc" } });
   const etapa = (nome: string) => etapas.find((e) => e.nome === nome)!;

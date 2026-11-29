@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Cabecalho, Carregando, Etiqueta, Vazio } from "@/components/ui";
-import { getUsuarioAtual, podeCuidarDeTurmas } from "@/lib/auth";
+import { getUsuarioAtual, podeCuidarDeTurmas, semModuloTurmas } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { data } from "@/lib/formatar";
 import { getOrganizacaoAtual } from "@/lib/org";
@@ -33,12 +33,14 @@ export default function PaginaTurmas() {
 /** Vendedor vê as turmas, mas não cria nem altera. */
 async function BotaoNovaTurma() {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const { papel } = await getUsuarioAtual();
   return podeCuidarDeTurmas(papel) ? <Link href="/turmas/nova" className="botao">+ Nova turma</Link> : null;
 }
 
 async function ListaTurmas() {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const org = await getOrganizacaoAtual();
   const turmas = await db.turma.findMany({
     where: { organizacaoId: org.id },

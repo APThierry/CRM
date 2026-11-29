@@ -1,6 +1,6 @@
 # Fase F: várias empresas no mesmo CRM (plano)
 
-> **Status: F1 e F2 prontas** (base multiempresa e cadastro público). F3 e F4 ainda são plano. Tudo vem antes da instalação na VPS: é mais fácil mudar agora do que depois, com dados reais lá dentro.
+> **Status: F1, F2 e F3 prontas** (base multiempresa, cadastro público e módulos por empresa). F4 ainda é plano. Tudo vem antes da instalação na VPS: é mais fácil mudar agora do que depois, com dados reais lá dentro.
 
 ## O que foi decidido
 
@@ -184,7 +184,7 @@ O script usa um banco descartável, o CRM compilado em modo de produção, e um 
 
 O que ele **não** cobre: o Caddy, um servidor SMTP e uma Evolution API de verdade, e a entrega de um webhook por HTTPS até o fim (o teste entrega por HTTP no próprio computador).
 
-### F3. Módulos por empresa
+### F3. Módulos por empresa ✅
 
 - Cada empresa liga ou desliga **Turmas e certificados**. Desligado:
   - some do menu;
@@ -197,6 +197,46 @@ O que ele **não** cobre: o Caddy, um servidor SMTP e uma Evolution API de verda
   - serviços: Novo contato, Orçamento enviado, Fechado, Perdido.
 
   Dá para editar depois.
+
+#### Como ficou (F3)
+
+**Módulo Turmas e certificados** (`Organizacao.moduloTurmas`). O administrador liga e desliga na tela **Empresa** (link no rodapé do menu). Desligar não apaga nada: ao ligar de novo, tudo volta.
+
+Com o módulo desligado:
+
+- **Menu:** Turmas e Certificados somem, e Cursos vira **Produtos e serviços** (sem carga horária, validade e turmas).
+- **Telas de turmas e certificados:** mostram um aviso e não carregam nenhum dado. A conferência fica dentro de cada tela, porque um aviso só no layout ainda deixaria os dados da página irem para o navegador. O teste pegou esse caso.
+- **Gravações:** criar turma, inscrever, presença, resultado, concluir, emitir certificado e reciclagem são recusadas, mesmo chamadas direto.
+- **Outras telas:** o Painel fica sem reciclagens e próximas turmas (no lugar, "Tarefas para hoje"); somem a aba e a planilha de certificados dos Relatórios (o endereço da planilha dá 404), a seção de reciclagem das Campanhas, os certificados e o "Agendar turma" da ficha do cliente, as turmas da agenda `.ics` e o evento `certificado.emitido` dos webhooks.
+
+**Perfil por ramo** (`src/lib/empresas/perfis.ts`). Quem se cadastra recebe funil, etiquetas, respostas rápidas e opções do menu automático do ramo escolhido:
+
+| Ramo | Módulo | Funil |
+| --- | --- | --- |
+| Treinamento e segurança do trabalho | ligado | Novo contato, Qualificação, Proposta enviada, Negociação, Fechado, Perdido (textos de treinamento, como antes) |
+| Educação | ligado | Interessado, Visita ou aula experimental, Proposta de matrícula, Matriculado, Desistiu |
+| Saúde | desligado | Novo contato, Agendamento, Orçamento de tratamento, Em tratamento, Não fechou |
+| Imobiliária | desligado | Novo contato, Visita agendada, Proposta, Documentação, Negócio fechado, Perdido |
+| Os outros | desligado | Novo contato, Qualificação, Proposta enviada, Negociação, Ganho, Perdido |
+
+Fora de Treinamento, respostas e menu automático não falam de treinamento, NR, reciclagem nem certificado.
+
+- **Sem ramo** (empresa criada pelo script): o módulo fica ligado, como antes.
+- **Empresas que já existiam:** nada muda; a Brigada continua com tudo.
+
+**Teste** (com o banco local ligado e o build atual):
+
+```bash
+npx tsx --conditions=react-server scripts/testar-modulos.mts
+```
+
+O script faz 30 verificações, em banco descartável, sempre com controle positivo (a mesma tela ou ação com o módulo ligado):
+
+- os perfis de cada ramo;
+- a empresa nova recebe o perfil do ramo;
+- cada tela com o módulo ligado e desligado;
+- as gravações barradas;
+- quem pode ligar e desligar o módulo, e que desligar não apaga nada.
 
 ### F4. Painel do dono do sistema
 

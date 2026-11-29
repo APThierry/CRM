@@ -78,4 +78,5 @@ npx tsx --conditions=react-server scripts/criar-empresa.mts "Nome da empresa" "N
 | WhatsApp | `/whatsapp` | Conexão do número por QR Code e resumo das conversas (administrador e gestor) |
 | Usuários | `/usuarios` | Convites, papéis, desativar e mandar link de senha (só administrador) |
 | Meu perfil | `/perfil` | Nome, senha e assinatura no WhatsApp |
+| Empresa | `/empresa` | Ligar ou desligar o módulo Turmas e certificados (só administrador) |
 | Cursos | `/cursos` | Os 9 cursos da Brigada MG (somente leitura por enquanto) |

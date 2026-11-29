@@ -12,7 +12,8 @@ export type UsuarioAtual = {
   email: string;
   papel: Papel;
   assinaturaWhatsapp: boolean;
-  organizacao: { id: string; nome: string; slug: string };
+  /** moduloTurmas: Turmas e certificados ligado nesta empresa (Fase F3). */
+  organizacao: { id: string; nome: string; slug: string; moduloTurmas: boolean };
 };
 
 /** Usuário logado. Sem login, manda para a tela de entrada. */
@@ -26,7 +27,12 @@ export async function getUsuarioAtual(): Promise<UsuarioAtual> {
     email: usuario.email,
     papel: usuario.papel,
     assinaturaWhatsapp: usuario.assinaturaWhatsapp,
-    organizacao: { id: usuario.organizacao.id, nome: usuario.organizacao.nome, slug: usuario.organizacao.slug },
+    organizacao: {
+      id: usuario.organizacao.id,
+      nome: usuario.organizacao.nome,
+      slug: usuario.organizacao.slug,
+      moduloTurmas: usuario.organizacao.moduloTurmas,
+    },
   };
 }
 
@@ -51,4 +57,24 @@ export const podeConectarWhatsapp = (papel: Papel) => papel === "ADMIN" || papel
 
 /** Criar e alterar turmas, inscrições, presença, resultado e certificados. */
 export const podeCuidarDeTurmas = (papel: Papel) => papel === "ADMIN" || papel === "GESTOR" || papel === "INSTRUTOR";
-export const exigirCuidadoDeTurmas = () => exigirPapel("ADMIN", "GESTOR", "INSTRUTOR");
+export async function exigirCuidadoDeTurmas() {
+  const usuario = await exigirPapel("ADMIN", "GESTOR", "INSTRUTOR");
+  exigirModuloTurmas(usuario);
+  return usuario;
+}
+
+/**
+ * Para as telas de turmas e certificados: true quando o módulo está desligado. A tela
+ * então não carrega nada (o layout mostra o aviso). Só o layout não basta: a página é
+ * carregada junto com ele e os dados iriam para o navegador.
+ */
+export async function semModuloTurmas() {
+  return !(await getUsuarioAtual()).organizacao.moduloTurmas;
+}
+
+export const AVISO_MODULO_TURMAS = "O módulo Turmas e certificados está desligado nesta empresa. O administrador liga em Empresa.";
+
+/** Barra gravações de turmas e certificados quando o módulo está desligado (Fase F3). */
+export function exigirModuloTurmas(usuario: UsuarioAtual) {
+  if (!usuario.organizacao.moduloTurmas) throw new Error(AVISO_MODULO_TURMAS);
+}

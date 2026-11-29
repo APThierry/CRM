@@ -4,7 +4,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@/generated/prisma/client";
-import { exigirPapel } from "@/lib/auth";
+import { AVISO_MODULO_TURMAS, exigirModuloTurmas, exigirPapel } from "@/lib/auth";
 import { obterAutomacao } from "@/lib/automacao/config";
 import { lerDataLocal } from "@/lib/automacao/horario";
 import { montarTexto } from "@/lib/campanhas/motor";
@@ -141,6 +141,7 @@ export async function enviarTeste(id: string, _estado: Resultado, formData: Form
 
 export async function salvarReciclagem(_estado: Resultado, formData: FormData): Promise<Resultado> {
   const eu = await gestor();
+  if (!eu.organizacao.moduloTurmas) return { erro: AVISO_MODULO_TURMAS };
   await obterAutomacao(eu.organizacao.id); // garante que a configuração existe
   const dias = Number(campo(formData, "reciclagemDias"));
   const texto = campo(formData, "reciclagemTexto").slice(0, 2000);
@@ -153,6 +154,7 @@ export async function salvarReciclagem(_estado: Resultado, formData: FormData): 
 
 export async function prepararCampanhaReciclagem() {
   const eu = await gestor();
+  exigirModuloTurmas(eu);
   const r = await prepararReciclagem(eu);
   if (!r) redirect("/campanhas?reciclagem=vazia");
   redirect(`/campanhas/${r.campanhaId}?preparada=${r.negocios}`);

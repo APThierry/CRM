@@ -49,7 +49,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/campanhas"
       include: { criadoPor: { select: { nome: true } } },
     }),
     enviadasHoje(org),
-    listarReciclagens(org, config.reciclagemDias),
+    // Reciclagem é do módulo Turmas e certificados (Fase F3).
+    eu.organizacao.moduloTurmas ? listarReciclagens(org, config.reciclagemDias) : [],
     db.descadastro.count({ where: { organizacaoId: org } }),
   ]);
   const ids = { campanhaId: { in: campanhas.map((c) => c.id) } };
@@ -134,6 +135,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/campanhas"
         )}
       </section>
 
+      {eu.organizacao.moduloTurmas && (
       <section className="cartao p-4">
         <div className="mb-1 flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">🔁 Reciclagem</h2>
@@ -173,6 +175,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/campanhas"
           </div>
         </details>
       </section>
+      )}
     </div>
   );
 }

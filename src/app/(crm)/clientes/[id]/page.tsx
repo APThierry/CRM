@@ -77,7 +77,7 @@ async function FichaCliente({ params }: { params: PageProps<"/clientes/[id]">["p
                 💬 Abrir no WhatsApp
               </a>
             )}
-            {podeCuidarDeTurmas(papel) && <Link href={`/turmas/nova?cliente=${cliente.id}`} className="botao-secundario">+ Agendar turma</Link>}
+            {org.moduloTurmas && podeCuidarDeTurmas(papel) && <Link href={`/turmas/nova?cliente=${cliente.id}`} className="botao-secundario">+ Agendar turma</Link>}
             <Link href="/clientes" className="botao-secundario">Voltar</Link>
           </>
         }
@@ -124,6 +124,7 @@ async function FichaCliente({ params }: { params: PageProps<"/clientes/[id]">["p
             )}
           </section>
 
+          {org.moduloTurmas && (
           <section className="cartao p-4 text-sm">
             <h2 className="mb-3 font-semibold">Certificados</h2>
             {certificados.length === 0 ? (
@@ -148,6 +149,7 @@ async function FichaCliente({ params }: { params: PageProps<"/clientes/[id]">["p
               </ul>
             )}
           </section>
+          )}
         </div>
 
         <div className="space-y-6 lg:col-span-2">

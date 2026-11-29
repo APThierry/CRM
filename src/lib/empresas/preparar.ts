@@ -5,22 +5,14 @@
 // scripts também poderem usar. Recebe o cliente do banco (ou uma transação).
 import { randomBytes } from "node:crypto";
 import type { Prisma, PrismaClient } from "../../generated/prisma/client";
-import { AUTOMACAO_PADRAO, OPCOES_BOT_PADRAO } from "../automacao/padroes";
-import { ETIQUETAS_PADRAO, RESPOSTAS_PADRAO } from "../padroes-atendimento";
+import { AUTOMACAO_PADRAO } from "../automacao/padroes";
+import { perfilDoRamo, type EtapaInicial, type Perfil } from "./perfis";
 
 type Banco = PrismaClient | Prisma.TransactionClient;
 
-export type EtapaInicial = { nome: string; cor: string; tipo?: "ABERTA" | "GANHO" | "PERDIDO" };
-
-/** Funil para qualquer negócio. Cada empresa ajusta depois. */
-export const ETAPAS_PADRAO: EtapaInicial[] = [
-  { nome: "Novo contato", cor: "#64748b" },
-  { nome: "Qualificação", cor: "#0ea5e9" },
-  { nome: "Proposta enviada", cor: "#f59e0b" },
-  { nome: "Negociação", cor: "#f97316" },
-  { nome: "Ganho", cor: "#16a34a", tipo: "GANHO" },
-  { nome: "Perdido", cor: "#dc2626", tipo: "PERDIDO" },
-];
+export type { EtapaInicial } from "./perfis";
+/** Funil para qualquer negócio (o do perfil geral). */
+export const ETAPAS_PADRAO: EtapaInicial[] = perfilDoRamo(null).etapas;
 
 /**
  * Nome da instância na Evolution API (um número de WhatsApp por empresa). O final é
@@ -56,23 +48,24 @@ export async function slugLivre(db: Banco, nome: string) {
  * Cria o básico de uma empresa que acabou de nascer. Só cria o que ainda não
  * existe, então pode ser chamada de novo sem duplicar nada.
  */
-export async function prepararEmpresa(db: Banco, org: { id: string; slug: string }, etapas: EtapaInicial[] = ETAPAS_PADRAO) {
+export async function prepararEmpresa(db: Banco, org: { id: string; slug: string }, perfil: Perfil = perfilDoRamo(null)) {
   const organizacaoId = org.id;
+  const { etapas } = perfil;
 
   if ((await db.etapaFunil.count({ where: { organizacaoId } })) === 0) {
     await db.etapaFunil.createMany({ data: etapas.map((e, ordem) => ({ ...e, ordem, organizacaoId })) });
   }
   if ((await db.etiqueta.count({ where: { organizacaoId } })) === 0) {
-    await db.etiqueta.createMany({ data: ETIQUETAS_PADRAO.map((e) => ({ ...e, organizacaoId })) });
+    await db.etiqueta.createMany({ data: perfil.etiquetas.map((e) => ({ ...e, organizacaoId })) });
   }
   if ((await db.respostaRapida.count({ where: { organizacaoId } })) === 0) {
-    await db.respostaRapida.createMany({ data: RESPOSTAS_PADRAO.map((r) => ({ ...r, organizacaoId })) });
+    await db.respostaRapida.createMany({ data: perfil.respostas.map((r) => ({ ...r, organizacaoId })) });
   }
   if (!(await db.configuracaoAutomacao.findUnique({ where: { organizacaoId } }))) {
     const etiquetas = await db.etiqueta.findMany({ where: { organizacaoId }, select: { id: true, nome: true } });
     if ((await db.opcaoBot.count({ where: { organizacaoId } })) === 0) {
       await db.opcaoBot.createMany({
-        data: OPCOES_BOT_PADRAO.map((o, i) => ({
+        data: perfil.opcoesBot.map((o, i) => ({
           organizacaoId,
           ordem: i + 1,
           rotulo: o.rotulo,

@@ -1,6 +1,7 @@
 // Certificado para imprimir ou salvar em PDF (A4 deitado).
 // ATENÇÃO: o texto é um modelo. Confira com a Brigada MG o que o certificado
 // precisa conter (conteúdo programático, responsável técnico, registro no CBMMG).
+import { semModuloTurmas } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +25,7 @@ export default function PaginaCertificado({ params }: PageProps<"/certificados/[
 
 async function Certificado({ params }: { params: PageProps<"/certificados/[id]">["params"] }) {
   await connection();
+  if (await semModuloTurmas()) return null; // módulo desligado: o layout mostra o aviso
   const { id } = await params;
   const org = await getOrganizacaoAtual();
 

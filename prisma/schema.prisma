@@ -34,6 +34,8 @@ model Organizacao {
   testeAte  DateTime?
   // Fase F2: cadastro público.
   ramo                String? // ex.: "Treinamento e segurança do trabalho"
+  // Fase F3: módulo Turmas e certificados (turmas, certificados, reciclagem). Desligado = some das telas.
+  moduloTurmas        Boolean   @default(true)
   campanhasLiberadas  Boolean   @default(true) // quem se cadastra sozinho só dispara campanhas depois que o dono aprova
   termosAceitosEm     DateTime?
   termosVersao        String?

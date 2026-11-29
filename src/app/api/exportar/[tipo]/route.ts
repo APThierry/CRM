@@ -82,7 +82,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/exportar/[ti
   let csv: string;
   if (nome === "clientes") csv = await clientes(org);
   else if (nome === "negocios") csv = await negocios(org);
-  else if (nome === "certificados") csv = await certificados(org);
+  else if (nome === "certificados" && sessao.usuario.organizacao.moduloTurmas) csv = await certificados(org);
   else if (nome === "atendentes") csv = await atendentes(org, url);
   else return new Response("Exportação desconhecida.", { status: 404 });
 
