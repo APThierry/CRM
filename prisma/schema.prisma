@@ -268,6 +268,10 @@ model EtapaFunil {
   ordem         Int
   cor           String    @default("#64748b")
   tipo          TipoEtapa @default(ABERTA)
+  // Follow-up por etapa: negócio parado aqui há `followupDias` dias, com a conversa
+  // quieta há esse tempo, recebe `followupTexto` uma vez (src/lib/automacao/followup-etapa.ts).
+  followupDias  Int?
+  followupTexto String?
 
   organizacao Organizacao @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
   negocios    Negocio[]
@@ -291,6 +295,10 @@ model Negocio {
   previsaoFechamento DateTime?
   fechadoEm          DateTime?
   motivoPerda        String?
+  // Quando entrou na etapa atual (Radar e follow-up por etapa).
+  etapaDesde         DateTime  @default(now())
+  // Quando o follow-up da etapa foi para a fila (vale só se for depois de etapaDesde).
+  followupEm         DateTime?
   criadoEm           DateTime  @default(now())
   atualizadoEm       DateTime  @updatedAt
 
@@ -667,6 +675,8 @@ model MensagemAgendada {
   conversaId          String
   usuarioId           String? // quem agendou (assina a mensagem); vazio = automática
   sequenciaId         String?
+  // De onde veio, quando automática (ex.: "follow-up: Proposta enviada").
+  origem              String?
   texto               String
   enviarEm            DateTime
   // Follow-up: se o cliente responder antes, a mensagem não é enviada.

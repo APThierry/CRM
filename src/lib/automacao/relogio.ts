@@ -22,6 +22,7 @@ import { enviarAutomatico } from "@/lib/whatsapp/enviar";
 import { ErroWhatsapp, garantirWebhook } from "@/lib/whatsapp/evolution";
 import { limparEntregasAntigas, processarWebhooks } from "@/lib/webhooks/disparar";
 import { inicioDoDia } from "@/lib/campanhas/ritmo";
+import { processarFollowupEtapas } from "./followup-etapa";
 import { cotaPorEmpresa, emParalelo, escolherEmpresas } from "./rodizio";
 
 const INTERVALO = 30_000;
@@ -182,6 +183,7 @@ function tarefa(nome: string, fn: () => Promise<void>) {
 export function iniciarRelogio() {
   if (global.relogioCrm) return;
   let ultimaFaxina = 0;
+  let ultimoFollowup = 0;
   const tarefas = [
     tarefa("agendadas", async () => {
       const r = await processarAgendadas();
@@ -196,6 +198,13 @@ export function iniciarRelogio() {
     tarefa("webhooks", async () => {
       const w = await processarWebhooks();
       if (w.vistas) console.log(`[relógio] ${w.entregues} de ${w.vistas} aviso(s) de webhook entregue(s)`);
+    }),
+    // Follow-up por etapa do funil: confere a cada 5 minutos (as mensagens saem pela fila acima).
+    tarefa("follow-up por etapa", async () => {
+      if (Date.now() - ultimoFollowup < 5 * 60_000) return;
+      ultimoFollowup = Date.now();
+      const f = await processarFollowupEtapas();
+      if (f.agendados) console.log(`[relógio] ${f.agendados} follow-up(s) de etapa na fila`);
     }),
     tarefa("faxina", async () => {
       if (Date.now() - ultimaFaxina < 3600_000) return;

@@ -19,6 +19,8 @@ export async function moverNegocio(negocioId: string, etapaId: string) {
     where: { id: negocioId },
     data: {
       etapaId,
+      // Mudou de etapa: o relógio do Radar e do follow-up por etapa recomeça.
+      ...(negocio.etapaId !== etapaId ? { etapaDesde: new Date() } : {}),
       // Ao entrar em "Fechado" ou "Perdido" registramos a data; ao reabrir, limpamos.
       fechadoEm: etapa.tipo === "ABERTA" ? null : negocio.fechadoEm ?? new Date(),
     },

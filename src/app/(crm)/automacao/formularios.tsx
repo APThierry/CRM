@@ -2,7 +2,7 @@
 // Formulários da tela Automação (mostram o aviso de erro/ok sem recarregar).
 import { useActionState, useEffect, useRef } from "react";
 import { DIAS, type Horarios } from "@/lib/automacao/horario";
-import { criarOpcao, criarSequencia, salvarBot, salvarHorario, type Resultado } from "./actions";
+import { criarOpcao, criarSequencia, salvarBot, salvarFollowupEtapa, salvarHorario, type Resultado } from "./actions";
 
 const MAX_PASSOS = 5; // igual a actions.ts
 
@@ -158,6 +158,26 @@ export function FormSequencia() {
       ))}
       <Aviso estado={estado} />
       <button className="botao" disabled={enviando}>Criar sequência</button>
+    </form>
+  );
+}
+
+/** Follow-up de uma etapa do funil (uma linha por etapa aberta). */
+export function FormFollowupEtapa({ id, nome, dias, texto, podeAlterar }: { id: string; nome: string; dias: number | null; texto: string | null; podeAlterar: boolean }) {
+  const [estado, acao, enviando] = useActionState(salvarFollowupEtapa.bind(null, id), null);
+  return (
+    <form action={acao} className="space-y-2 rounded border border-slate-200 p-3">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">{nome}</span>
+        <span className="text-slate-500">· enviar depois de</span>
+        <input name="dias" type="number" min={0} max={365} defaultValue={dias ?? ""} placeholder="—" disabled={!podeAlterar}
+          aria-label={`${nome}: dias parado`} className="campo w-20 py-1 text-sm" />
+        <span className="text-slate-500">dia(s) parado nesta etapa, sem conversa</span>
+      </div>
+      <textarea name="texto" rows={2} maxLength={1000} defaultValue={texto ?? ""} disabled={!podeAlterar} aria-label={`${nome}: mensagem`}
+        placeholder="{Olá|Oi}{, primeiro_nome}! Conseguiu ver a proposta? Posso ajudar em algo?" className="campo text-sm" />
+      <Aviso estado={estado} />
+      {podeAlterar && <button className="botao-secundario text-sm" disabled={enviando}>Salvar</button>}
     </form>
   );
 }

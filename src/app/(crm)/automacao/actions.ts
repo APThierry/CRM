@@ -145,3 +145,21 @@ export async function apagarSequencia(id: string) {
   ]);
   refresh();
 }
+
+/**
+ * Follow-up por etapa do funil: dias parado e o texto. Dias vazio ou 0 desliga.
+ * Só etapas abertas (negócio ganho ou perdido não recebe follow-up).
+ */
+export async function salvarFollowupEtapa(etapaId: string, _estado: Resultado, formData: FormData): Promise<Resultado> {
+  const eu = await gestor();
+  const etapa = await db.etapaFunil.findFirst({ where: { id: etapaId, organizacaoId: eu.organizacao.id, tipo: "ABERTA" } });
+  if (!etapa) return { erro: "Etapa não encontrada." };
+  const diasTexto = campo(formData, "dias");
+  const dias = diasTexto ? Number(diasTexto) : 0;
+  if (!Number.isInteger(dias) || dias < 0 || dias > 365) return { erro: "Use de 1 a 365 dias (ou deixe vazio para desligar)." };
+  const texto = campo(formData, "texto").slice(0, 1000);
+  if (dias > 0 && !texto) return { erro: "Escreva a mensagem do follow-up." };
+  await db.etapaFunil.update({ where: { id: etapa.id }, data: { followupDias: dias || null, followupTexto: texto || null } });
+  refresh();
+  return { ok: dias ? `Ligado: depois de ${dias} dia(s) parado em "${etapa.nome}".` : `Desligado em "${etapa.nome}".` };
+}

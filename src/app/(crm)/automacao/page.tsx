@@ -14,7 +14,7 @@ import { telefone } from "@/lib/formatar";
 import { simulandoEnvio } from "@/lib/whatsapp/evolution";
 import { cancelarAgendada } from "../atendimento/actions";
 import { apagarOpcao, apagarSequencia, subirOpcao } from "./actions";
-import { FormBot, FormHorario, FormOpcao, FormSequencia } from "./formularios";
+import { FormBot, FormFollowupEtapa, FormHorario, FormOpcao, FormSequencia } from "./formularios";
 
 export const metadata: Metadata = { title: "Automação" };
 
@@ -45,7 +45,7 @@ async function Conteudo() {
   const org = eu.organizacao.id;
   const gestor = veTodasConversas(eu.papel);
   const config = await obterAutomacao(org);
-  const [opcoes, etiquetas, atendentes, sequencias, fila] = await Promise.all([
+  const [opcoes, etiquetas, atendentes, sequencias, fila, etapas] = await Promise.all([
     db.opcaoBot.findMany({
       where: { organizacaoId: org },
       orderBy: { ordem: "asc" },
@@ -71,6 +71,7 @@ async function Conteudo() {
         sequencia: { select: { nome: true } },
       },
     }),
+    db.etapaFunil.findMany({ where: { organizacaoId: org, tipo: "ABERTA" }, orderBy: { ordem: "asc" } }),
   ]);
   const horario = descreverHorarios(config.horarios);
   const aberto = estaAberto(config.horarios);
@@ -207,6 +208,25 @@ async function Conteudo() {
         </div>
       </section>
 
+      {/* Follow-up por etapa ------------------------------------------------------ */}
+      <section className="cartao p-4">
+        <h2 className="mb-1 font-semibold">Follow-up por etapa do funil</h2>
+        <p className="mb-4 text-sm text-slate-600">
+          Quando um negócio fica parado numa etapa pelo número de dias escolhido, e a conversa com o cliente também está quieta,
+          o CRM manda esta mensagem uma vez (assinada pelo responsável do negócio). Se o negócio mudar de etapa, conta de novo.
+          Deixe os dias vazios para desligar. Variáveis: {"{nome}"}, {"{primeiro_nome}"}, {"{atendente}"}, {"{empresa}"}.
+        </p>
+        {etapas.length === 0 ? (
+          <p className="text-sm text-slate-500">O funil não tem etapas abertas.</p>
+        ) : (
+          <div className="grid gap-3 lg:grid-cols-2">
+            {etapas.map((e) => (
+              <FormFollowupEtapa key={e.id} id={e.id} nome={e.nome} dias={e.followupDias} texto={e.followupTexto} podeAlterar={gestor} />
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Fila de envios -------------------------------------------------------- */}
       <section className="cartao p-4">
         <h2 className="mb-1 font-semibold">Fila de envios</h2>
@@ -240,7 +260,7 @@ async function Conteudo() {
                       {a.status === "PENDENTE" && a.motivo && <p className="text-xs text-amber-700">{a.motivo}</p>}
                     </td>
                     <td className="py-2 pr-3 text-xs text-slate-500">
-                      {a.sequencia?.nome ?? "agendada"}
+                      {a.sequencia?.nome ?? a.origem ?? "agendada"}
                       {a.usuario && ` · ${a.usuario.nome.split(" ")[0]}`}
                     </td>
                     <td className="py-2 text-right">

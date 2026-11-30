@@ -15,7 +15,7 @@ import { proximaAbertura } from "./horario";
 type ConversaBase = Pick<Conversa, "id" | "organizacaoId">;
 
 /** Cabem mais `novas` mensagens na fila da empresa? Devolve o erro, ou null. */
-async function passouDoTeto(tx: Prisma.TransactionClient, organizacaoId: string, novas: number) {
+export async function passouDoTeto(tx: Prisma.TransactionClient, organizacaoId: string, novas: number) {
   await travar(tx, "agendadas", organizacaoId);
   const org = await tx.organizacao.findUniqueOrThrow({ where: { id: organizacaoId }, select: { campanhasLiberadas: true } });
   const teto = LIMITES.agendadasPendentes(org.campanhasLiberadas);

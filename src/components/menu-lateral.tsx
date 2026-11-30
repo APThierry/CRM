@@ -15,6 +15,7 @@ import { Suspense, useState } from "react";
 const itens = [
   { href: "/", rotulo: "Painel", icone: "▦" },
   { href: "/atendimento", rotulo: "Atendimento", icone: "✉" },
+  { href: "/radar", rotulo: "Radar", icone: "◎" },
   { href: "/clientes", rotulo: "Clientes", icone: "◉" },
   { href: "/funil", rotulo: "Funil de vendas", icone: "▤" },
   { href: "/turmas", rotulo: "Turmas", icone: "◷", modulo: "turmas" },
