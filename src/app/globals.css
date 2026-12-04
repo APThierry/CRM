@@ -4,12 +4,13 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   /* Cor da marca (vermelho bombeiro). Troque aqui para outro negócio. */
-  --color-marca-50: #fef2f2;
-  --color-marca-100: #fee2e2;
-  --color-marca-500: #ef4444;
-  --color-marca-600: #dc2626;
-  --color-marca-700: #b91c1c;
-  --color-marca-900: #7f1d1d;
+  --color-marca-50: #ecfdf7;
+  --color-marca-100: #d1fae9;
+  --color-marca-500: #14b88f;
+  --color-marca-600: #0f9d7a;
+  --color-marca-700: #0b7d62;
+  --color-marca-800: #0a5f4b;
+  --color-marca-900: #0f2a3d;
 }
 
 body {

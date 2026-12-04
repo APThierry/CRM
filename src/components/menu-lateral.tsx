@@ -40,7 +40,11 @@ export function MenuLateral({ empresa, app, usuario, contador, turmas = true }: 
         <div>
           {/* Nome da empresa de quem está logado (cada empresa vê o seu). */}
           <div className="max-w-40 truncate text-lg font-bold tracking-tight">{empresa}</div>
-          <div className="text-xs text-marca-100/70">{app}</div>
+          <div className="flex items-center gap-1 text-xs text-marca-100/70">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+            <img src="/marca/path-icone-escuro.svg" alt="" width={14} height={14} />
+            {app}
+          </div>
         </div>
         <button
           type="button"

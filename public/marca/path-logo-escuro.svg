@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 128" role="img" aria-label="PATH">
+  <rect x="10" y="12" width="108" height="60" rx="24" fill="#0F9D7A"/>
+  <circle cx="38" cy="42" r="7" fill="#FFFFFF"/><circle cx="64" cy="42" r="7" fill="#FFFFFF"/><circle cx="90" cy="42" r="7" fill="#FFFFFF"/>
+  <path d="M30 70 Q22 102 58 106 T98 112" fill="none" stroke="#0F9D7A" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="109" cy="113" r="10" fill="none" stroke="#E8F1F5" stroke-width="5"/>
+  <circle cx="109" cy="113" r="4" fill="#E8F1F5"/>
+  <text x="146" y="88" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="66" font-weight="700" letter-spacing="6" fill="#E8F1F5">PATH</text>
+
+</svg>

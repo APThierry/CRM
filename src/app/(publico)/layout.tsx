@@ -7,8 +7,13 @@ export default function LayoutPublico({ children }: LayoutProps<"/">) {
     <div className="flex min-h-screen items-center justify-center bg-marca-900 px-4 py-10">
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl sm:p-8">
         <div className="mb-6 text-center">
-          <div className="text-2xl font-bold tracking-tight text-marca-700">{nomeDoApp()}</div>
-          <div className="text-sm text-slate-500">Atendimento, vendas e WhatsApp num lugar só</div>
+          {/* Logo da marca (public/marca). O nome vem de APP_NOME, para quem rodar com outro nome. */}
+          <div className="flex items-center justify-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG estático da marca */}
+            <img src="/marca/path-icone.svg" alt="" width={40} height={40} />
+            <span className="text-3xl font-bold tracking-[0.12em] text-marca-900">{nomeDoApp()}</span>
+          </div>
+          <div className="mt-1 text-sm text-marca-700">nenhum cliente fora do caminho</div>
         </div>
         {children}
       </div>

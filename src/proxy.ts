@@ -46,5 +46,5 @@ export const config = {
   // nem para os caminhos internos do Next (_next/*, __nextjs_*), nem para
   // arquivos estáticos. Atenção: barrar "_next/webpack-hmr" faz a página de
   // login recarregar sem parar em modo desenvolvimento.
-  matcher: ["/((?!api|_next|__nextjs|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|woff2?)$).*)"],
+  matcher: ["/((?!api|_next|__nextjs|favicon.ico|icon.svg|.*\\.(?:png|jpg|jpeg|svg|ico|webp|woff2?)$).*)"],
 };

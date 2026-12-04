@@ -8,7 +8,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { appUrlValida, emProducao } from "@/lib/ambiente";
 
-export const nomeDoApp = () => process.env.APP_NOME?.trim() || "CRM";
+export const nomeDoApp = () => process.env.APP_NOME?.trim() || "PATH";
 
 export class ErroConfiguracao extends Error {}
 

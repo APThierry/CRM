@@ -6,8 +6,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "CRM", template: "%s · CRM" },
-  description: "CRM para empresas de treinamento em segurança",
+  title: { default: "PATH", template: "%s · PATH" },
+  description: "PATH: nenhum cliente fora do caminho. WhatsApp, funil e follow-up num lugar só.",
 };
 
 // Layout raiz: vale para todas as páginas (inclusive o login).
